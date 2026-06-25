@@ -1,0 +1,739 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Stock Design System</title>
+  <style>
+    /* ─── CSS Variables ─────────────────────────────── */
+    :root {
+      --color-main:       #D5573B;
+      --color-main-dark:  #b8432a;
+      --color-main-light: #e87a61;
+
+      --color-dark:       #31081F;
+      --color-slate:      #435058;
+      --color-muted:      #848C8E;
+      --color-light:      #BFB7B6;
+      --color-surface:    #f4f2f1;
+      --color-white:      #ffffff;
+
+      --color-success:    #2ecc71;
+      --color-danger:     #D5573B;
+      --color-warning:    #f39c12;
+
+      --radius-sm: 4px;
+      --radius-md: 8px;
+      --radius-lg: 16px;
+      --radius-full: 9999px;
+
+      --shadow-sm: 0 1px 3px rgba(49,8,31,.12);
+      --shadow-md: 0 4px 12px rgba(49,8,31,.16);
+      --shadow-lg: 0 8px 24px rgba(49,8,31,.2);
+
+      --font-sans: 'Segoe UI', system-ui, sans-serif;
+      --font-mono: 'Consolas', monospace;
+    }
+
+    /* ─── Reset ─────────────────────────────────────── */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: var(--font-sans);
+      background: var(--color-surface);
+      color: var(--color-dark);
+      line-height: 1.6;
+    }
+
+    /* ─── Layout helpers ─────────────────────────────── */
+    .container { max-width: 1100px; margin: 0 auto; padding: 0 24px; }
+    .section    { padding: 48px 0; border-bottom: 1px solid var(--color-light); }
+    .grid-2     { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; }
+    .grid-3     { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+    .grid-4     { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
+    .flex       { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+    .mt-8  { margin-top: 8px;  }
+    .mt-16 { margin-top: 16px; }
+    .mt-24 { margin-top: 24px; }
+
+    /* ─── Section heading ────────────────────────────── */
+    .ds-label {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: .1em;
+      text-transform: uppercase;
+      color: var(--color-muted);
+      margin-bottom: 20px;
+    }
+
+    /* ─── Sidebar nav ────────────────────────────────── */
+    .ds-shell { display: flex; min-height: 100vh; }
+
+    .sidebar {
+      width: 220px;
+      flex-shrink: 0;
+      background: var(--color-dark);
+      padding: 32px 0;
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      overflow-y: auto;
+    }
+    .sidebar-logo {
+      padding: 0 20px 28px;
+      color: var(--color-main);
+      font-size: 18px;
+      font-weight: 700;
+      border-bottom: 1px solid rgba(255,255,255,.08);
+    }
+    .sidebar-logo span { color: var(--color-white); font-weight: 300; }
+    .sidebar-nav { padding: 16px 0; }
+    .sidebar-nav a {
+      display: block;
+      padding: 9px 20px;
+      color: var(--color-light);
+      text-decoration: none;
+      font-size: 13.5px;
+      transition: all .15s;
+    }
+    .sidebar-nav a:hover,
+    .sidebar-nav a.active {
+      color: var(--color-white);
+      background: rgba(213,87,59,.18);
+      border-left: 3px solid var(--color-main);
+      padding-left: 17px;
+    }
+
+    .main-content { flex: 1; overflow: auto; }
+
+    /* ─── Header bar ─────────────────────────────────── */
+    .topbar {
+      background: var(--color-white);
+      border-bottom: 1px solid var(--color-light);
+      padding: 16px 32px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
+    .topbar-title { font-size: 15px; font-weight: 600; color: var(--color-slate); }
+    .topbar-badge {
+      background: var(--color-main);
+      color: #fff;
+      font-size: 11px;
+      padding: 2px 10px;
+      border-radius: var(--radius-full);
+      font-weight: 600;
+    }
+
+    /* ─── Colors ─────────────────────────────────────── */
+    .swatch {
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      box-shadow: var(--shadow-sm);
+    }
+    .swatch-block { height: 88px; }
+    .swatch-info  {
+      background: var(--color-white);
+      padding: 10px 12px;
+      font-size: 12px;
+    }
+    .swatch-name { font-weight: 700; color: var(--color-dark); }
+    .swatch-hex  { color: var(--color-muted); font-family: var(--font-mono); }
+
+    /* ─── Typography ─────────────────────────────────── */
+    .type-scale .row {
+      display: flex;
+      align-items: baseline;
+      gap: 24px;
+      padding: 10px 0;
+      border-bottom: 1px solid var(--color-surface);
+    }
+    .type-scale .label { width: 80px; font-size: 11px; color: var(--color-muted); flex-shrink: 0; }
+    .h1 { font-size: 32px; font-weight: 700; line-height: 1.2; }
+    .h2 { font-size: 24px; font-weight: 700; line-height: 1.3; }
+    .h3 { font-size: 20px; font-weight: 600; line-height: 1.4; }
+    .h4 { font-size: 16px; font-weight: 600; }
+    .body-lg { font-size: 16px; }
+    .body-md { font-size: 14px; }
+    .body-sm { font-size: 12px; color: var(--color-muted); }
+    .mono    { font-family: var(--font-mono); font-size: 13px; color: var(--color-slate); }
+
+    /* ─── Buttons ─────────────────────────────────────── */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-family: var(--font-sans);
+      font-weight: 600;
+      border: none;
+      cursor: pointer;
+      transition: all .15s;
+      border-radius: var(--radius-sm);
+      letter-spacing: .01em;
+    }
+    .btn-sm  { padding: 6px 14px;  font-size: 12px; }
+    .btn-md  { padding: 10px 20px; font-size: 14px; }
+    .btn-lg  { padding: 14px 28px; font-size: 15px; }
+
+    .btn-primary   { background: var(--color-main);  color: #fff; }
+    .btn-primary:hover { background: var(--color-main-dark); }
+
+    .btn-secondary { background: var(--color-slate); color: #fff; }
+    .btn-secondary:hover { background: #374248; }
+
+    .btn-ghost  {
+      background: transparent;
+      color: var(--color-main);
+      border: 2px solid var(--color-main);
+    }
+    .btn-ghost:hover { background: var(--color-main); color: #fff; }
+
+    .btn-dark  { background: var(--color-dark); color: #fff; }
+    .btn-dark:hover { background: #1e0513; }
+
+    .btn-muted { background: var(--color-light); color: var(--color-slate); }
+    .btn-muted:hover { background: #aba3a2; }
+
+    .btn-success { background: var(--color-success); color: #fff; }
+    .btn-danger  { background: var(--color-danger);  color: #fff; }
+
+    /* ─── Badges ─────────────────────────────────────── */
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 3px 10px;
+      border-radius: var(--radius-full);
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: .03em;
+    }
+    .badge-main    { background: rgba(213,87,59,.15); color: var(--color-main); }
+    .badge-up      { background: rgba(46,204,113,.15); color: #1a9e55; }
+    .badge-down    { background: rgba(213,87,59,.15); color: var(--color-main-dark); }
+    .badge-neutral { background: rgba(132,140,142,.15); color: var(--color-muted); }
+    .badge-dark    { background: var(--color-dark); color: var(--color-light); }
+    .badge-slate   { background: var(--color-slate); color: #fff; }
+
+    /* ─── Inputs ─────────────────────────────────────── */
+    .input-group { display: flex; flex-direction: column; gap: 6px; }
+    .input-label { font-size: 12px; font-weight: 600; color: var(--color-slate); }
+    .input {
+      padding: 10px 14px;
+      border: 1.5px solid var(--color-light);
+      border-radius: var(--radius-sm);
+      font-size: 14px;
+      font-family: var(--font-sans);
+      color: var(--color-dark);
+      background: var(--color-white);
+      outline: none;
+      transition: border-color .15s, box-shadow .15s;
+      width: 100%;
+    }
+    .input:focus {
+      border-color: var(--color-main);
+      box-shadow: 0 0 0 3px rgba(213,87,59,.18);
+    }
+    .input::placeholder { color: var(--color-muted); }
+    .input-icon-wrap { position: relative; }
+    .input-icon-wrap .input { padding-left: 38px; }
+    .input-icon {
+      position: absolute;
+      left: 12px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--color-muted);
+      font-size: 15px;
+    }
+
+    /* ─── Cards ──────────────────────────────────────── */
+    .card {
+      background: var(--color-white);
+      border-radius: var(--radius-md);
+      box-shadow: var(--shadow-sm);
+      overflow: hidden;
+    }
+    .card-header {
+      padding: 16px 20px;
+      border-bottom: 1px solid var(--color-surface);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .card-header-title { font-size: 14px; font-weight: 700; color: var(--color-slate); }
+    .card-body   { padding: 20px; }
+    .card-footer {
+      padding: 12px 20px;
+      border-top: 1px solid var(--color-surface);
+      background: var(--color-surface);
+      font-size: 12px;
+      color: var(--color-muted);
+    }
+
+    /* ─── Stock Cards ─────────────────────────────────── */
+    .stock-card {
+      background: var(--color-white);
+      border-radius: var(--radius-md);
+      padding: 20px;
+      box-shadow: var(--shadow-sm);
+      border-left: 4px solid transparent;
+      transition: box-shadow .15s;
+    }
+    .stock-card:hover { box-shadow: var(--shadow-md); }
+    .stock-card.up    { border-left-color: var(--color-success); }
+    .stock-card.down  { border-left-color: var(--color-danger); }
+    .stock-card.flat  { border-left-color: var(--color-muted); }
+
+    .stock-ticker  { font-size: 11px; font-weight: 700; letter-spacing: .08em; color: var(--color-muted); }
+    .stock-name    { font-size: 15px; font-weight: 700; color: var(--color-dark); margin: 2px 0 12px; }
+    .stock-price   { font-family: var(--font-mono); font-size: 22px; font-weight: 700; color: var(--color-dark); }
+    .stock-change  { font-size: 13px; font-weight: 600; margin-left: 8px; }
+    .stock-change.up   { color: var(--color-success); }
+    .stock-change.down { color: var(--color-danger); }
+    .stock-meta    { font-size: 11px; color: var(--color-muted); margin-top: 10px; }
+
+    /* ─── Table ──────────────────────────────────────── */
+    .table-wrap { overflow-x: auto; border-radius: var(--radius-md); box-shadow: var(--shadow-sm); }
+    table { width: 100%; border-collapse: collapse; background: var(--color-white); font-size: 13.5px; }
+    thead tr { background: var(--color-dark); }
+    thead th {
+      padding: 12px 16px;
+      text-align: left;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: .06em;
+      text-transform: uppercase;
+      color: var(--color-light);
+    }
+    thead th:first-child { border-radius: var(--radius-md) 0 0 0; }
+    thead th:last-child  { border-radius: 0 var(--radius-md) 0 0; }
+    tbody tr { border-bottom: 1px solid var(--color-surface); transition: background .1s; }
+    tbody tr:hover { background: rgba(213,87,59,.04); }
+    tbody td { padding: 12px 16px; color: var(--color-slate); }
+    tbody td.ticker { font-weight: 700; color: var(--color-dark); font-family: var(--font-mono); }
+    .price-up   { color: #1a9e55; font-weight: 600; font-family: var(--font-mono); }
+    .price-down { color: var(--color-main-dark); font-weight: 600; font-family: var(--font-mono); }
+    .price-flat { color: var(--color-muted); font-family: var(--font-mono); }
+
+    /* ─── Alert ──────────────────────────────────────── */
+    .alert {
+      padding: 14px 18px;
+      border-radius: var(--radius-md);
+      border-left: 4px solid;
+      font-size: 13.5px;
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+    }
+    .alert-icon { font-size: 16px; flex-shrink: 0; margin-top: 1px; }
+    .alert-main    { background: rgba(213,87,59,.1);  border-color: var(--color-main);    color: #7a2515; }
+    .alert-success { background: rgba(46,204,113,.1); border-color: var(--color-success); color: #0e5e33; }
+    .alert-info    { background: rgba(67,80,88,.1);   border-color: var(--color-slate);   color: var(--color-slate); }
+
+    /* ─── Stat tiles ─────────────────────────────────── */
+    .stat-tile {
+      background: var(--color-white);
+      border-radius: var(--radius-md);
+      padding: 20px;
+      box-shadow: var(--shadow-sm);
+    }
+    .stat-label { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; color: var(--color-muted); }
+    .stat-value { font-size: 28px; font-weight: 700; font-family: var(--font-mono); color: var(--color-dark); margin: 6px 0 4px; }
+    .stat-sub   { font-size: 12px; color: var(--color-muted); }
+    .stat-accent .stat-value { color: var(--color-main); }
+    .stat-success .stat-value { color: #1a9e55; }
+
+    /* ─── Progress bar ───────────────────────────────── */
+    .progress-wrap { background: var(--color-surface); border-radius: var(--radius-full); height: 8px; overflow: hidden; }
+    .progress-bar  {
+      height: 100%;
+      border-radius: var(--radius-full);
+      background: var(--color-main);
+      transition: width .4s ease;
+    }
+    .progress-bar.success { background: var(--color-success); }
+    .progress-bar.slate   { background: var(--color-slate); }
+
+    /* ─── Divider ────────────────────────────────────── */
+    .divider { border: none; border-top: 1px solid var(--color-light); margin: 24px 0; }
+
+    /* ─── Page content padding ───────────────────────── */
+    .page-pad { padding: 40px 40px; }
+  </style>
+</head>
+<body>
+
+<div class="ds-shell">
+
+  <!-- Sidebar -->
+  <nav class="sidebar">
+    <div class="sidebar-logo">Stock<span>DS</span></div>
+    <div class="sidebar-nav">
+      <a href="#colors" class="active">Colors</a>
+      <a href="#typography">Typography</a>
+      <a href="#buttons">Buttons</a>
+      <a href="#badges">Badges</a>
+      <a href="#inputs">Inputs</a>
+      <a href="#cards">Cards</a>
+      <a href="#stock-cards">Stock Cards</a>
+      <a href="#table">Table</a>
+      <a href="#alerts">Alerts</a>
+      <a href="#stats">Stats & Progress</a>
+    </div>
+  </nav>
+
+  <!-- Main -->
+  <div class="main-content">
+
+    <!-- Topbar -->
+    <div class="topbar">
+      <span class="topbar-title">Stock Design System</span>
+      <span class="topbar-badge">v1.0</span>
+    </div>
+
+    <div class="page-pad">
+
+      <!-- ── Colors ── -->
+      <div class="section" id="colors">
+        <div class="ds-label">Color Palette</div>
+        <div class="grid-4">
+          <div class="swatch">
+            <div class="swatch-block" style="background:#D5573B"></div>
+            <div class="swatch-info">
+              <div class="swatch-name">Main</div>
+              <div class="swatch-hex">#D5573B</div>
+            </div>
+          </div>
+          <div class="swatch">
+            <div class="swatch-block" style="background:#31081F"></div>
+            <div class="swatch-info">
+              <div class="swatch-name">Dark</div>
+              <div class="swatch-hex">#31081F</div>
+            </div>
+          </div>
+          <div class="swatch">
+            <div class="swatch-block" style="background:#435058"></div>
+            <div class="swatch-info">
+              <div class="swatch-name">Slate</div>
+              <div class="swatch-hex">#435058</div>
+            </div>
+          </div>
+          <div class="swatch">
+            <div class="swatch-block" style="background:#848C8E"></div>
+            <div class="swatch-info">
+              <div class="swatch-name">Muted</div>
+              <div class="swatch-hex">#848C8E</div>
+            </div>
+          </div>
+        </div>
+        <div class="mt-16 grid-4">
+          <div class="swatch">
+            <div class="swatch-block" style="background:#BFB7B6; border:1px solid #e0d9d8"></div>
+            <div class="swatch-info">
+              <div class="swatch-name">Light</div>
+              <div class="swatch-hex">#BFB7B6</div>
+            </div>
+          </div>
+          <div class="swatch">
+            <div class="swatch-block" style="background:#b8432a"></div>
+            <div class="swatch-info">
+              <div class="swatch-name">Main Dark</div>
+              <div class="swatch-hex">#B8432A</div>
+            </div>
+          </div>
+          <div class="swatch">
+            <div class="swatch-block" style="background:#e87a61"></div>
+            <div class="swatch-info">
+              <div class="swatch-name">Main Light</div>
+              <div class="swatch-hex">#E87A61</div>
+            </div>
+          </div>
+          <div class="swatch">
+            <div class="swatch-block" style="background:#f4f2f1; border:1px solid #e0d9d8"></div>
+            <div class="swatch-info">
+              <div class="swatch-name">Surface</div>
+              <div class="swatch-hex">#F4F2F1</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── Typography ── -->
+      <div class="section" id="typography">
+        <div class="ds-label">Typography</div>
+        <div class="type-scale">
+          <div class="row"><span class="label">H1 / 32px</span><span class="h1">ราคาหุ้นวันนี้</span></div>
+          <div class="row"><span class="label">H2 / 24px</span><span class="h2">Portfolio Overview</span></div>
+          <div class="row"><span class="label">H3 / 20px</span><span class="h3">Market Summary</span></div>
+          <div class="row"><span class="label">H4 / 16px</span><span class="h4">Sector Performance</span></div>
+          <div class="row"><span class="label">Body LG</span><span class="body-lg">อัปเดตราคาหุ้นรายวัน แบบ Real-time</span></div>
+          <div class="row"><span class="label">Body MD</span><span class="body-md">ข้อมูลตลาดหลักทรัพย์ไทย SET & mai</span></div>
+          <div class="row"><span class="label">Body SM</span><span class="body-sm">ข้อมูล ณ วันที่ 25 มิถุนายน 2026 เวลา 16:30 น.</span></div>
+          <div class="row"><span class="label">Mono</span><span class="mono">28,150.00  +125.50  (+0.45%)</span></div>
+        </div>
+      </div>
+
+      <!-- ── Buttons ── -->
+      <div class="section" id="buttons">
+        <div class="ds-label">Buttons</div>
+        <div class="flex mt-8">
+          <button class="btn btn-primary btn-md">Buy</button>
+          <button class="btn btn-secondary btn-md">Sell</button>
+          <button class="btn btn-ghost btn-md">Watchlist</button>
+          <button class="btn btn-dark btn-md">ดูพอร์ต</button>
+          <button class="btn btn-muted btn-md">Disabled</button>
+        </div>
+        <div class="flex mt-16">
+          <button class="btn btn-primary btn-sm">Small</button>
+          <button class="btn btn-primary btn-md">Medium</button>
+          <button class="btn btn-primary btn-lg">Large</button>
+        </div>
+        <div class="flex mt-16">
+          <button class="btn btn-success btn-md">▲ ซื้อ / Long</button>
+          <button class="btn btn-danger btn-md">▼ ขาย / Short</button>
+        </div>
+      </div>
+
+      <!-- ── Badges ── -->
+      <div class="section" id="badges">
+        <div class="ds-label">Badges</div>
+        <div class="flex mt-8">
+          <span class="badge badge-main">Main</span>
+          <span class="badge badge-up">▲ +2.4%</span>
+          <span class="badge badge-down">▼ −1.8%</span>
+          <span class="badge badge-neutral">Flat 0.0%</span>
+          <span class="badge badge-dark">SET100</span>
+          <span class="badge badge-slate">mai</span>
+        </div>
+      </div>
+
+      <!-- ── Inputs ── -->
+      <div class="section" id="inputs">
+        <div class="ds-label">Inputs</div>
+        <div class="grid-3 mt-8">
+          <div class="input-group">
+            <label class="input-label">ชื่อหุ้น / Ticker</label>
+            <input class="input" type="text" placeholder="เช่น KBANK, PTT" />
+          </div>
+          <div class="input-group">
+            <label class="input-label">จำนวนหุ้น</label>
+            <input class="input" type="number" placeholder="0" />
+          </div>
+          <div class="input-group">
+            <label class="input-label">ราคา (THB)</label>
+            <div class="input-icon-wrap">
+              <span class="input-icon">฿</span>
+              <input class="input" type="text" placeholder="0.00" />
+            </div>
+          </div>
+        </div>
+        <div class="mt-16 input-group" style="max-width:320px">
+          <label class="input-label">ค้นหาหุ้น</label>
+          <div class="input-icon-wrap">
+            <span class="input-icon">🔍</span>
+            <input class="input" type="text" placeholder="ค้นหา ticker หรือชื่อบริษัท..." />
+          </div>
+        </div>
+      </div>
+
+      <!-- ── Cards ── -->
+      <div class="section" id="cards">
+        <div class="ds-label">Cards</div>
+        <div class="grid-2 mt-8">
+          <div class="card">
+            <div class="card-header">
+              <span class="card-header-title">Portfolio Summary</span>
+              <span class="badge badge-up">▲ Today</span>
+            </div>
+            <div class="card-body">
+              <div style="font-size:11px;color:var(--color-muted);margin-bottom:4px">มูลค่าพอร์ตรวม</div>
+              <div style="font-size:28px;font-weight:700;font-family:var(--font-mono);color:var(--color-dark)">฿1,240,500</div>
+              <div style="font-size:13px;color:#1a9e55;margin-top:4px">▲ +฿8,200 (+0.67%) วันนี้</div>
+            </div>
+            <div class="card-footer">อัปเดตล่าสุด 16:35 น.</div>
+          </div>
+          <div class="card">
+            <div class="card-header">
+              <span class="card-header-title">กำไร/ขาดทุน</span>
+              <span class="badge badge-down">▼ Unrealized</span>
+            </div>
+            <div class="card-body">
+              <div style="font-size:11px;color:var(--color-muted);margin-bottom:4px">Unrealized P&L</div>
+              <div style="font-size:28px;font-weight:700;font-family:var(--font-mono);color:var(--color-main)">−฿12,300</div>
+              <div style="font-size:13px;color:var(--color-main);margin-top:4px">▼ −0.98% จากต้นทุน</div>
+            </div>
+            <div class="card-footer">คำนวณจากราคาปิด</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── Stock Cards ── -->
+      <div class="section" id="stock-cards">
+        <div class="ds-label">Stock Cards</div>
+        <div class="grid-3 mt-8">
+          <div class="stock-card up">
+            <div class="stock-ticker">SET · BANKING</div>
+            <div class="stock-name">KBANK</div>
+            <div style="display:flex;align-items:baseline">
+              <span class="stock-price">142.50</span>
+              <span class="stock-change up">▲ +3.00 (+2.15%)</span>
+            </div>
+            <div class="stock-meta">Vol 12.4M · Mkt ฿3.43T</div>
+          </div>
+          <div class="stock-card down">
+            <div class="stock-ticker">SET · ENERGY</div>
+            <div class="stock-name">PTT</div>
+            <div style="display:flex;align-items:baseline">
+              <span class="stock-price">32.25</span>
+              <span class="stock-change down">▼ −0.75 (−2.27%)</span>
+            </div>
+            <div class="stock-meta">Vol 48.1M · Mkt ฿1.15T</div>
+          </div>
+          <div class="stock-card flat">
+            <div class="stock-ticker">SET · TECH</div>
+            <div class="stock-name">ADVANC</div>
+            <div style="display:flex;align-items:baseline">
+              <span class="stock-price">225.00</span>
+              <span class="stock-change" style="color:var(--color-muted)">— 0.00 (0.00%)</span>
+            </div>
+            <div class="stock-meta">Vol 2.3M · Mkt ฿668B</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── Table ── -->
+      <div class="section" id="table">
+        <div class="ds-label">Data Table</div>
+        <div class="table-wrap mt-8">
+          <table>
+            <thead>
+              <tr>
+                <th>Ticker</th>
+                <th>ชื่อบริษัท</th>
+                <th>ราคา (THB)</th>
+                <th>เปลี่ยนแปลง</th>
+                <th>% เปลี่ยน</th>
+                <th>Volume</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td class="ticker">KBANK</td>
+                <td>ธนาคารกสิกรไทย</td>
+                <td class="price-up">142.50</td>
+                <td class="price-up">+3.00</td>
+                <td class="price-up">+2.15%</td>
+                <td>12,400,000</td>
+                <td><span class="badge badge-up">▲ ขึ้น</span></td>
+              </tr>
+              <tr>
+                <td class="ticker">PTT</td>
+                <td>บมจ.ปตท.</td>
+                <td class="price-down">32.25</td>
+                <td class="price-down">−0.75</td>
+                <td class="price-down">−2.27%</td>
+                <td>48,100,000</td>
+                <td><span class="badge badge-down">▼ ลง</span></td>
+              </tr>
+              <tr>
+                <td class="ticker">ADVANC</td>
+                <td>บมจ.แอดวานซ์ อินโฟ เซอร์วิส</td>
+                <td class="price-flat">225.00</td>
+                <td class="price-flat">0.00</td>
+                <td class="price-flat">0.00%</td>
+                <td>2,300,000</td>
+                <td><span class="badge badge-neutral">Flat</span></td>
+              </tr>
+              <tr>
+                <td class="ticker">CPALL</td>
+                <td>บมจ.ซีพี ออลล์</td>
+                <td class="price-up">58.75</td>
+                <td class="price-up">+1.25</td>
+                <td class="price-up">+2.17%</td>
+                <td>35,700,000</td>
+                <td><span class="badge badge-up">▲ ขึ้น</span></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- ── Alerts ── -->
+      <div class="section" id="alerts">
+        <div class="ds-label">Alerts</div>
+        <div style="display:flex;flex-direction:column;gap:12px;margin-top:8px">
+          <div class="alert alert-success">
+            <span class="alert-icon">✓</span>
+            <div><strong>คำสั่งซื้อสำเร็จ</strong> — ซื้อ KBANK 100 หุ้น ที่ราคา ฿142.50 เรียบร้อยแล้ว</div>
+          </div>
+          <div class="alert alert-main">
+            <span class="alert-icon">⚠</span>
+            <div><strong>ราคาตกถึง Stop Loss</strong> — PTT ลดลง −2.27% ต่ำกว่าราคาที่ตั้งไว้</div>
+          </div>
+          <div class="alert alert-info">
+            <span class="alert-icon">ℹ</span>
+            <div><strong>ตลาดกำลังจะปิด</strong> — ตลาดหลักทรัพย์จะปิดทำการเวลา 16:30 น.</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── Stats & Progress ── -->
+      <div class="section" id="stats">
+        <div class="ds-label">Stats & Progress</div>
+        <div class="grid-4 mt-8">
+          <div class="stat-tile stat-accent">
+            <div class="stat-label">SET Index</div>
+            <div class="stat-value">1,412</div>
+            <div class="stat-sub">▲ +5.2 (+0.37%)</div>
+          </div>
+          <div class="stat-tile stat-success">
+            <div class="stat-label">กำไรรวม</div>
+            <div class="stat-value">+62K</div>
+            <div class="stat-sub">ตั้งแต่ต้นปี</div>
+          </div>
+          <div class="stat-tile">
+            <div class="stat-label">หุ้นทั้งหมด</div>
+            <div class="stat-value">14</div>
+            <div class="stat-sub">ตัว ในพอร์ต</div>
+          </div>
+          <div class="stat-tile">
+            <div class="stat-label">Win Rate</div>
+            <div class="stat-value">71%</div>
+            <div class="stat-sub">10 จาก 14 ตัว</div>
+          </div>
+        </div>
+
+        <div class="mt-24">
+          <div class="ds-label">Progress Bars</div>
+          <div style="display:flex;flex-direction:column;gap:16px;margin-top:12px">
+            <div>
+              <div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:6px;color:var(--color-slate)">
+                <span>Energy Sector</span><span>68%</span>
+              </div>
+              <div class="progress-wrap"><div class="progress-bar" style="width:68%"></div></div>
+            </div>
+            <div>
+              <div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:6px;color:var(--color-slate)">
+                <span>Banking Sector</span><span>45%</span>
+              </div>
+              <div class="progress-wrap"><div class="progress-bar success" style="width:45%"></div></div>
+            </div>
+            <div>
+              <div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:6px;color:var(--color-slate)">
+                <span>Tech Sector</span><span>22%</span>
+              </div>
+              <div class="progress-wrap"><div class="progress-bar slate" style="width:22%"></div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div><!-- /page-pad -->
+  </div><!-- /main-content -->
+</div><!-- /ds-shell -->
+
+</body>
+</html>
